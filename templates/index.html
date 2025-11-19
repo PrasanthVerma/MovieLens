@@ -1,0 +1,100 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-text">
+        <h1>Find your next <span>favorite movie</span>.</h1>
+        <p>
+            Type a movie you like and let the content-based engine suggest
+            similar titles from your dataset, now with live posters from TMDb.
+        </p>
+
+        <form class="search-form" method="POST">
+            <div class="input-wrapper">
+                <input
+                    list="titles"
+                    name="movie_title"
+                    id="movie_title"
+                    placeholder="Search a movie from your dataset..."
+                    value="{{ selected_movie or '' }}"
+                    autocomplete="off"
+                />
+                <datalist id="titles">
+                    {% for t in all_titles %}
+                        <option value="{{ t }}"></option>
+                    {% endfor %}
+                </datalist>
+                <button class="primary-btn" type="submit">
+                    Get Recommendations
+                </button>
+            </div>
+            {% if error %}
+                <p class="error-msg">{{ error }}</p>
+            {% endif %}
+        </form>
+
+        <div class="hero-meta">
+            <span class="meta-chip">Content-based filtering</span>
+            <span class="meta-chip">Cosine similarity</span>
+            <span class="meta-chip">Posters via TMDb API</span>
+        </div>
+    </div>
+
+    <div class="hero-panel">
+        <div class="stat-card">
+            <h3>Real-time engine</h3>
+            <p>Precomputed vectors & similarity for instant responses with live artwork.</p>
+        </div>
+        <div class="stat-grid">
+            <div class="stat-item">
+                <h4>{{ all_titles|length }}</h4>
+                <span>Movies in dataset</span>
+            </div>
+            <div class="stat-item">
+                <h4>5000</h4>
+                <span>Features (max)</span>
+            </div>
+            <div class="stat-item">
+                <h4>Cosine</h4>
+                <span>Similarity metric</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if recommendations %}
+<section class="results-section">
+    <div class="results-header">
+        <h2>Because you watched <span>{{ selected_movie }}</span></h2>
+        <p>Here are content-similar titles with their posters.</p>
+    </div>
+
+    <div class="cards-grid">
+        {% for rec in recommendations %}
+        <article class="movie-card">
+            <div class="movie-poster">
+                {% if rec.poster_url %}
+                    <img src="{{ rec.poster_url }}" alt="{{ rec.title }} poster">
+                {% else %}
+                    <div class="movie-poster-skeleton">
+                        <span class="poster-badge">No poster</span>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="movie-info">
+                <h3>{{ rec.title }}</h3>
+                <p class="similarity-score">
+                    Similarity score:
+                    <span>{{ "%.3f"|format(rec.score) }}</span>
+                </p>
+                <div class="pill-row">
+                    <span class="pill pill-soft">Recommended</span>
+                    <!-- <span class="pill pill-outline">{{ "%.2f"|format(rec.score * 100) }}%</span> -->
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}
